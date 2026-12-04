@@ -52,7 +52,10 @@ export function GithubMirrorSettingsSection() {
     setProbing(true);
     try {
       const proxy = await getUpdaterProxy().catch(() => null);
-      setProbes(await probeGithubMirrors(proxy));
+      // The settings preview also runs under the browser regression harness, where unknown
+      // commands answer null; only accept a real list.
+      const result = await probeGithubMirrors(proxy);
+      setProbes(Array.isArray(result) ? result : []);
     } catch (error) {
       console.error("Failed to measure the GitHub mirrors", error);
     } finally {
@@ -67,7 +70,7 @@ export function GithubMirrorSettingsSection() {
 
   useEffect(() => {
     void getGithubMirrorSites()
-      .then(setSites)
+      .then((list) => setSites(Array.isArray(list) ? list : []))
       .catch((error) => console.error("Failed to load the GitHub mirror sites", error));
   }, []);
 
